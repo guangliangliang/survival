@@ -1,6 +1,9 @@
 extends Node2D
 
 const UPGRADE := preload("res://resources/upgrades/lightning_storm.tres")
+const FIELD := preload("res://resources/effects/lightning_field.tres")
+const GLOW := preload("res://resources/effects/lightning_glow.tres")
+const ICON := preload("res://assets/images/ui/icons/lightning.svg")
 
 @export var strike_radius: float = 58.0
 @export var storm_duration: float = 1.6
@@ -35,6 +38,7 @@ func _process(delta: float) -> void:
 
 	if is_storming:
 		_update_storm(delta)
+		queue_redraw()
 
 	_update_virtual_targeting()
 
@@ -71,10 +75,19 @@ func _input(event: InputEvent) -> void:
 			_cancel_targeting()
 
 func _draw() -> void:
+	if not is_targeting and not is_storming:
+		return
+	z_index = 4 if is_targeting else -2
+	var center := to_local(target_position if is_targeting else storm_center)
+	var radius := UPGRADE.range_at(upgrade_level)
+	var fade := 1.0 if is_targeting else clampf((storm_duration - strike_interval - storm_timer) * 5.0, 0.0, 1.0)
+	var extent := Vector2.ONE * radius / 0.96
+	draw_texture_rect(FIELD, Rect2(center - extent, extent * 2.0), false, Color(1, 1, 1, fade))
+	draw_arc(center, radius, 0, TAU, 112, Color(0.74, 0.99, 1.0, fade * 0.85), 1.7, true)
 	if is_targeting:
-		_draw_targeting()
-	if is_storming:
-		_draw_storm_field()
+		_draw_targeting(center, radius)
+	else:
+		_draw_storm_field(center, radius, fade)
 
 func apply_upgrade(stat_key: StringName, amount: float) -> void:
 	if stat_key == &"lightning_storm_level":
@@ -140,7 +153,7 @@ func _play_lightning_effects(strike_position: Vector2) -> void:
 	if effects == null:
 		return
 	if effects.has_method("play_lightning_strike"):
-		effects.call("play_lightning_strike", strike_position, lightning_bolt_scale, lightning_impact_scale)
+		effects.call("play_lightning_strike", strike_position, lightning_bolt_scale, lightning_impact_scale, strike_radius)
 
 func _apply_strike_damage(strike_position: Vector2) -> void:
 	var spawner := _get_spawner()
@@ -160,16 +173,36 @@ func _apply_strike_damage(strike_position: Vector2) -> void:
 			hit_direction = Vector2.DOWN
 		enemy.call("receive_hit", damage, hit_direction)
 
-func _draw_targeting() -> void:
-	var center := to_local(target_position)
-	var radius := UPGRADE.range_at(upgrade_level)
-	draw_circle(center, radius, Color(0.2, 0.55, 1.0, 0.13))
-	draw_arc(center, radius, 0.0, TAU, 72, Color(0.45, 0.82, 1.0, 0.78), 3.0)
-	draw_arc(center, radius * 0.58, 0.0, TAU, 48, Color(0.85, 0.96, 1.0, 0.5), 2.0)
-	draw_circle(center, 9.0, Color(0.9, 1.0, 1.0, 0.86))
+func _draw_targeting(center: Vector2, radius: float) -> void:
+	var angle := Time.get_ticks_msec() * 0.001
+	for i in 4:
+		var a := i * PI * 0.5
+		draw_arc(center, radius - 9.0, a + angle, a + angle + 0.52, 20, Color("88eaff"), 2.0, true)
+		draw_line(center + Vector2.from_angle(a) * 25.0, center + Vector2.from_angle(a) * 35.0, Color("d2ffff"), 3.0)
+		draw_set_transform(center + Vector2.from_angle(a) * radius, a + PI * 0.25)
+		draw_rect(Rect2(-7, -7, 14, 14), Color("103365"))
+		draw_rect(Rect2(-4, -4, 8, 8), Color("8bffff"))
+		draw_set_transform(Vector2.ZERO)
+	draw_texture_rect(ICON, Rect2(center - Vector2(22, 22), Vector2(44, 44)), false)
 
-func _draw_storm_field() -> void:
-	pass
+func _draw_storm_field(center: Vector2, radius: float, fade: float) -> void:
+	var wave := minf(storm_timer * 3.5, 1.0)
+	if wave < 1.0:
+		var front := Vector2.ONE * radius * wave * (2.0 - wave)
+		draw_texture_rect(FIELD, Rect2(center - front, front * 2.0), false, Color(1, 1, 1, 1.0 - wave))
+	var count := 3 if mobile_performance_mode else 5
+	for i in count:
+		var phase := storm_timer * 0.94 + i * TAU / count
+		var length := 0.56 + 0.18 * sin(storm_timer * 8.0 + i * 4.0)
+		var arc := PackedVector2Array()
+		for j in 17:
+			var t := j / 16.0
+			var jitter := sin(i * 17.0 + j * j * 3.3 + storm_timer * 22.0)
+			var reach := radius + (jitter * 8.0 - 7.0) * sin(t * PI)
+			arc.append(center + Vector2.from_angle(phase + t * length) * reach)
+		draw_polyline(arc, Color(0.11, 0.32, 1.0, fade * 0.44), 4.5, true)
+		draw_polyline(arc, Color(0.68, 1.0, 1.0, fade), 1.4, true)
+		draw_texture_rect(GLOW, Rect2(arc[-1] - Vector2(17, 17), Vector2(34, 34)), false, Color(1, 1, 1, fade))
 
 func _get_spawner() -> Node:
 	if not is_instance_valid(_spawner):

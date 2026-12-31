@@ -6,14 +6,14 @@ const SAND_BLADE_HIT_TEXTURE := preload("res://assets/images/effects/fx_sand_bla
 const DEATH_TEXTURE := preload("res://assets/images/effects/fx_death_puff.png")
 const ARROW_IMPACT_TEXTURE := preload("res://assets/images/effects/fx_arrow_impact.png")
 const HEAL_GLOW_TEXTURE := preload("res://assets/images/effects/fx_heal_glow.png")
-const LIGHTNING_BOLT_TEXTURE := preload("res://assets/images/effects/fx_lightning_bolt.png")
-const LIGHTNING_IMPACT_TEXTURE := preload("res://assets/images/effects/fx_lightning_impact.png")
+const LightningStrike := preload("res://scripts/components/LightningStrike.gd")
 
 @export var pool_size: int = 48
 @export var mobile_pool_size: int = 32
 @export var mobile_impact_interval: float = 0.04
 
 var effects: Array[Sprite2D] = []
+var lightning_strikes: Array[LightningStrike] = []
 var active_count: int = 0
 var mobile_performance_mode: bool = false
 var next_mobile_impact_time: float = 0.0
@@ -46,17 +46,7 @@ func _process(delta: float) -> void:
 		var frame := clampi(int(elapsed / duration * frames), 0, frames - 1)
 		sprite.region_rect = Rect2(frame * frame_width, 0, frame_width, frame_height)
 		sprite.modulate.a = clampf(remaining / duration * 1.6, 0.0, 1.0)
-		
-		# 支持垂直下落动画 (从 sky 到 ground)
-		var start_y: float = sprite.get_meta("start_y", 0.0)
-		var target_y: float = sprite.get_meta("target_y", 0.0)
-		if start_y != target_y:
-			var progress: float = clampf(elapsed / duration, 0.0, 1.0)
-			# 使用 ease-out 让下落更自然
-			var ease_progress = 1.0 - pow(1.0 - progress, 3.0)
-			var current_y = lerp(start_y, target_y, ease_progress)
-			sprite.global_position.y = current_y
-		
+
 		if sprite.has_meta("follow_target"):
 			var follow_target = sprite.get_meta("follow_target")
 			if is_instance_valid(follow_target):
@@ -93,11 +83,16 @@ func play_heal_glow(world_position: Vector2) -> void:
 func play_heal_glow_follow(target: Node2D) -> void:
 	_play_strip(HEAL_GLOW_TEXTURE, target.global_position, 4, Vector2i(192, 512), 0.72, 0.44, target)
 
-func play_lightning_bolt(world_position: Vector2, scale: float = 1.0) -> void:
-	_play_strip(LIGHTNING_BOLT_TEXTURE, world_position, 1, Vector2i(263, 1536), 0.18, scale)
-
-func play_lightning_impact(world_position: Vector2, scale: float = 1.0) -> void:
-	_play_strip(LIGHTNING_IMPACT_TEXTURE, world_position, 4, Vector2i(384, 272), 0.32, scale)
+func play_lightning_strike(world_position: Vector2, bolt_scale: float = 0.12, impact_scale: float = 0.3, radius: float = 46.0) -> void:
+	for strike in lightning_strikes:
+		if not strike.visible:
+			strike.activate(world_position, bolt_scale, impact_scale, radius)
+			return
+	var strike := LightningStrike.new()
+	strike.mobile_performance_mode = mobile_performance_mode
+	add_child(strike)
+	lightning_strikes.append(strike)
+	strike.activate(world_position, bolt_scale, impact_scale, radius)
 
 func _can_play_mobile_impact() -> bool:
 	if not mobile_performance_mode:
@@ -107,37 +102,6 @@ func _can_play_mobile_impact() -> bool:
 		return false
 	next_mobile_impact_time = now + mobile_impact_interval
 	return true
-
-func _play_strip_vertical_drop(texture: Texture2D, start_pos: Vector2, target_pos: Vector2, frames: int, frame_size: Vector2i, duration: float, scale: float = 1.0) -> void:
-	for sprite in effects:
-		if sprite.visible:
-			continue
-		sprite.texture = texture
-		sprite.region_enabled = true
-		sprite.region_rect = Rect2(0, 0, frame_size.x, frame_size.y)
-		sprite.global_position = start_pos
-		sprite.rotation = 0.0
-		sprite.scale = Vector2(scale, scale)
-		sprite.modulate = Color.WHITE
-		sprite.set_meta("frames", frames)
-		sprite.set_meta("frame_width", frame_size.x)
-		sprite.set_meta("frame_height", frame_size.y)
-		sprite.set_meta("duration", duration)
-		sprite.set_meta("remaining", duration)
-		sprite.set_meta("start_y", start_pos.y)
-		sprite.set_meta("target_y", target_pos.y)
-		sprite.set_meta("follow_target", null)
-		sprite.visible = true
-		active_count += 1
-		return
-
-func play_lightning_strike(world_position: Vector2, bolt_scale: float = 0.12, impact_scale: float = 0.3) -> void:
-	# 闪电从天上 300px 处落下，0.12s 后落地消失
-	var bolt_start = world_position + Vector2(0, -300)
-	_play_strip_vertical_drop(LIGHTNING_BOLT_TEXTURE, bolt_start, world_position, 1, Vector2i(263, 1536), 0.12, bolt_scale)
-	# 让 impact 等 bolt 落完再触发，避免错位
-	await get_tree().create_timer(0.12).timeout
-	play_lightning_impact(world_position, impact_scale)
 
 func _play_strip(texture: Texture2D, world_position: Vector2, frames: int, frame_size: Vector2i, duration: float, scale: float = 1.0, follow_target: Node2D = null, angle: float = 0.0) -> void:
 	for sprite in effects:
@@ -155,8 +119,6 @@ func _play_strip(texture: Texture2D, world_position: Vector2, frames: int, frame
 		sprite.set_meta("frame_height", frame_size.y)
 		sprite.set_meta("duration", duration)
 		sprite.set_meta("remaining", duration)
-		sprite.set_meta("start_y", 0.0)
-		sprite.set_meta("target_y", 0.0)
 		if follow_target != null:
 			sprite.set_meta("follow_target", follow_target)
 		else:

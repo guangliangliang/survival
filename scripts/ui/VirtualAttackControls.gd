@@ -80,7 +80,7 @@ func _gui_input(event: InputEvent) -> void:
 		if event.pressed:
 			_handle_press(event.position, event.index)
 		else:
-			if event.index == _ground_crack_touch_index or event.index == _quicksand_touch_index:
+			if not event.canceled:
 				_handle_drag(event.position, event.index)
 			_handle_release(event.index, event.canceled)
 		accept_event()
@@ -136,7 +136,7 @@ func _handle_press(local_position: Vector2, touch_index: int) -> void:
 		elif _is_inside_attack_mode(local_position):
 			InputAdapter.request_virtual_toggle_attack_mode()
 		return
-	if _is_inside_sword_rain(local_position):
+	if _is_inside_sword_rain(local_position) and _sword_rain_touch_index == -1:
 		if touch_index == MOUSE_TOUCH_INDEX:
 			InputAdapter.request_virtual_sword_rain()
 			return
@@ -144,9 +144,8 @@ func _handle_press(local_position: Vector2, touch_index: int) -> void:
 		if InputAdapter.is_virtual_sword_rain_aiming():
 			_sword_rain_touch_index = touch_index
 			_sword_rain_press_position = local_position
-			InputAdapter.set_virtual_sword_rain_aim_offset(Vector2.ZERO)
 		return
-	if _is_inside_lightning(local_position):
+	if _is_inside_lightning(local_position) and _lightning_touch_index == -1:
 		if touch_index == MOUSE_TOUCH_INDEX:
 			InputAdapter.request_virtual_lightning_storm()
 			return
@@ -154,7 +153,6 @@ func _handle_press(local_position: Vector2, touch_index: int) -> void:
 		if InputAdapter.is_virtual_lightning_storm_aiming():
 			_lightning_touch_index = touch_index
 			_lightning_press_position = local_position
-			InputAdapter.set_virtual_lightning_storm_aim_offset(Vector2.ZERO)
 		return
 	if _is_inside_dash(local_position):
 		InputAdapter.request_virtual_dash()
@@ -182,11 +180,17 @@ func _handle_release(touch_index: int, canceled: bool = false) -> void:
 		return
 	if _sword_rain_touch_index == touch_index:
 		_sword_rain_touch_index = -1
-		InputAdapter.confirm_virtual_sword_rain_aim()
+		if canceled:
+			InputAdapter.cancel_virtual_sword_rain_aim()
+		else:
+			InputAdapter.confirm_virtual_sword_rain_aim()
 		return
 	if _lightning_touch_index == touch_index:
 		_lightning_touch_index = -1
-		InputAdapter.confirm_virtual_lightning_storm_aim()
+		if canceled:
+			InputAdapter.cancel_virtual_lightning_storm_aim()
+		else:
+			InputAdapter.confirm_virtual_lightning_storm_aim()
 		return
 	if _attack_touch_index == touch_index:
 		_attack_touch_index = -1

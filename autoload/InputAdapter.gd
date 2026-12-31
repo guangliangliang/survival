@@ -241,16 +241,14 @@ func clear_virtual_lightning_storm() -> void:
 	virtual_lightning_storm_cast_requested = false
 
 func begin_virtual_sword_rain_aim() -> void:
-	if sword_rain_cooldown_remaining <= 0.0:
+	if is_sword_rain_ready() and not virtual_sword_rain_cast_requested:
 		virtual_sword_rain_aiming = true
 		virtual_sword_rain_aim_offset = Vector2.ZERO
-		virtual_sword_rain_cast_requested = false
 
 func begin_virtual_lightning_storm_aim() -> void:
-	if lightning_storm_cooldown_remaining <= 0.0:
+	if is_lightning_storm_ready() and not virtual_lightning_storm_cast_requested:
 		virtual_lightning_storm_aiming = true
 		virtual_lightning_storm_aim_offset = Vector2.ZERO
-		virtual_lightning_storm_cast_requested = false
 
 func set_virtual_sword_rain_aim_offset(offset: Vector2) -> void:
 	if virtual_sword_rain_aiming:

@@ -556,7 +556,10 @@ func _get_upgrade_level_effect(upgrade: Resource, level: int) -> String:
 		&"scatter_level":
 			return _get_scatter_level_effect(level)
 		&"lightning_storm_level":
-			return _get_lightning_storm_level_effect(level)
+			return "落雷 %d 次，伤害 %.0f，范围 %.0f，冷却 %.1fs" % [
+				upgrade.strike_count_at(level), upgrade.damage_at(level),
+				upgrade.range_at(level), upgrade.cooldown_at(level)
+			]
 		&"drone_upgrade":
 			return _get_drone_upgrade_effect(level)
 		_:
@@ -589,13 +592,6 @@ func _get_scatter_level_effect(level: int) -> String:
 	var cooldown := maxf(6.5, 9.0 - 0.5 * float(level))
 	var sweep_text := "，扫射一圈半" if level >= 3 else "，扫射一圈"
 	return "激光长度 %.0f，宽度 %.0f，DPS %.0f，冷却 %.1fs%s" % [beam_length, beam_width, dps, cooldown, sweep_text]
-
-func _get_lightning_storm_level_effect(level: int) -> String:
-	var strike_count := 12 + 2 * level
-	var damage := 32.0 * pow(1.16, float(level))
-	var range := 220.0 * pow(1.08, float(level))
-	var cooldown := maxf(8.0, 11.0 - 0.5 * float(level))
-	return "落雷 %d 次，伤害 %.0f，范围 %.0f，冷却 %.1fs" % [strike_count, damage, range, cooldown]
 
 func _get_upgrade_type(upgrade: Resource) -> String:
 	match upgrade.upgrade_id:

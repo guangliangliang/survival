@@ -24,9 +24,8 @@ var spawn_accumulator: float = 0.0
 var spawn_interval: float = 0.05
 var is_virtual_targeting: bool = false
 
-@onready var _player: Node2D = get_parent().get_parent() as Node2D
-
 func _ready() -> void:
+	InputAdapter.virtual_inputs_cleared.connect(_cancel_targeting)
 	if GameManager.is_mobile_performance_profile():
 		sword_pool_size = mini(sword_pool_size, mobile_sword_pool_size)
 	_build_pool()
@@ -52,22 +51,21 @@ func _process(delta: float) -> void:
 			_start_targeting()
 
 func _update_virtual_targeting() -> void:
-	if InputAdapter.is_virtual_sword_rain_aiming():
-		if not is_virtual_targeting:
-			is_virtual_targeting = true
-			is_targeting = true
-		var origin := _player.global_position if _player != null else global_position
-		target_position = origin + InputAdapter.get_virtual_sword_rain_aim_offset()
+	var offset := InputAdapter.get_virtual_sword_rain_aim_offset()
+	if InputAdapter.consume_virtual_sword_rain_cast():
+		is_virtual_targeting = false
+		target_position = global_position + offset
+		_confirm_cast()
+	elif InputAdapter.is_virtual_sword_rain_aiming():
+		is_virtual_targeting = true
+		is_targeting = true
+		target_position = global_position + offset
 		queue_redraw()
 	elif is_virtual_targeting:
-		is_virtual_targeting = false
-		if InputAdapter.consume_virtual_sword_rain_cast():
-			_confirm_cast()
-		else:
-			_cancel_targeting()
+		_cancel_targeting()
 
 func _input(event: InputEvent) -> void:
-	if is_targeting:
+	if is_targeting and not is_virtual_targeting:
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 			_confirm_cast()
 			get_viewport().set_input_as_handled()
@@ -112,6 +110,7 @@ func _start_targeting() -> void:
 	queue_redraw()
 
 func _cancel_targeting() -> void:
+	is_virtual_targeting = false
 	is_targeting = false
 	queue_redraw()
 

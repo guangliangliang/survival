@@ -118,11 +118,7 @@ base_cooldown = 10.0
 
 [node name="LightningStorm" type="Node2D" parent="WeaponsNode"]
 script = ExtResource("19")
-base_strike_count = 12
-base_damage = 32.0
-base_range = 220.0
 strike_radius = 46.0
-base_cooldown = 11.0
 storm_duration = 1.6
 
 [node name="HealSkill" type="Node2D" parent="WeaponsNode"]

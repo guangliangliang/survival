@@ -20,6 +20,6 @@ min_spawn_time = 360.0
 max_spawn_time = 660.0
 spawn_weight = 0.35
 spawn_region = &"camp"
-attack_range = 52.0
+attack_range = 55.0
 attack_cooldown = 1.1
 elite = true

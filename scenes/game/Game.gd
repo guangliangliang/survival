@@ -292,7 +292,7 @@ func _start_game() -> void:
 		_run_revive_test()
 
 func _toggle_manual_pause() -> void:
-	if not GameManager.run_active or upgrade_screen.visible:
+	if not GameManager.run_active or upgrade_screen.visible or revive_prompt_active:
 		return
 	manual_pause = not manual_pause
 	AudioManager.play_ui_by_key(&"pause" if manual_pause else &"resume")
@@ -826,16 +826,24 @@ func _run_revive_test() -> void:
 	var lethal_damage: float = health.max_health + 9999.0
 	health.take_damage(lethal_damage)
 	var prompt_shown: bool = GameManager.run_active and not player.is_alive and game_over_screen.visible and revive_button != null and revive_button.visible and GameManager.free_revives_remaining == 1
+	var pause_input := InputEventAction.new()
+	pause_input.action = &"toggle_pause"
+	pause_input.pressed = true
+	var pause_blocked := true
+	for _attempt in 2:
+		_unhandled_input(pause_input)
+		if manual_pause or pause_screen.visible or not get_tree().paused or not game_over_screen.visible:
+			pause_blocked = false
 	_revive_from_game_over()
-	var first_revived: bool = GameManager.run_active and player.is_alive and health.current_health > 0.0 and GameManager.free_revives_remaining == 0 and not game_over_screen.visible
+	var first_revived: bool = GameManager.run_active and player.is_alive and health.current_health > 0.0 and GameManager.free_revives_remaining == 0 and not game_over_screen.visible and not get_tree().paused
 	var first_health: float = health.current_health
 	player.revive_invincible_active = false
 	player.revive_invincible_time = 0.0
 	health.invincible = false
 	health.take_damage(lethal_damage)
 	var second_defeated: bool = not GameManager.run_active and not player.is_alive and GameManager.result == &"defeat" and game_over_screen.visible
-	var passed: bool = prompt_shown and first_revived and second_defeated
-	print("REVIVE_TEST prompt_shown=%s first_health=%.1f revives_remaining=%d result=%s status=%s" % [prompt_shown, first_health, GameManager.free_revives_remaining, GameManager.result, "PASS" if passed else "FAIL"])
+	var passed: bool = prompt_shown and pause_blocked and first_revived and second_defeated
+	print("REVIVE_TEST prompt_shown=%s pause_blocked=%s first_health=%.1f revives_remaining=%d result=%s status=%s" % [prompt_shown, pause_blocked, first_health, GameManager.free_revives_remaining, GameManager.result, "PASS" if passed else "FAIL"])
 	get_tree().create_timer(0.1, true).timeout.connect(func(): get_tree().quit(0 if passed else 1))
 
 func _apply_overlay_style() -> void:

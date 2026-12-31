@@ -77,7 +77,7 @@ func consume_lightning_storm_requested() -> bool:
 	return requested
 
 func consume_toggle_attack_mode_requested() -> bool:
-	var requested := virtual_toggle_attack_mode_requested
+	var requested := virtual_toggle_attack_mode_requested or Input.is_action_just_pressed("sand_toggle")
 	virtual_toggle_attack_mode_requested = false
 	return requested
 

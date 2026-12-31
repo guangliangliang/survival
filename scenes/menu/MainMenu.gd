@@ -36,24 +36,6 @@ var overlay_title_label: Label
 var overlay_subtitle_label: Label
 var overlay_content: VBoxContainer
 
-var upgrade_catalog: Array[Resource] = [
-	preload("res://resources/upgrades/damage.tres"),
-	preload("res://resources/upgrades/fire_rate.tres"),
-	preload("res://resources/upgrades/pierce.tres"),
-	preload("res://resources/upgrades/projectiles.tres"),
-	preload("res://resources/upgrades/magazine_size.tres"),
-	preload("res://resources/upgrades/reload_speed.tres"),
-	preload("res://resources/upgrades/scatter_blossom.tres"),
-	preload("res://resources/upgrades/flywheel.tres"),
-	preload("res://resources/upgrades/drone.tres"),
-	preload("res://resources/upgrades/range.tres"),
-	preload("res://resources/upgrades/move_speed.tres"),
-	preload("res://resources/upgrades/max_health.tres"),
-	preload("res://resources/upgrades/sword_rain.tres"),
-	preload("res://resources/upgrades/lightning_storm.tres"),
-	preload("res://resources/upgrades/heal.tres")
-]
-
 func _ready() -> void:
 	AudioManager.play_music_by_key(&"menu")
 	start_button.pressed.connect(_on_start_button_pressed)
@@ -205,8 +187,8 @@ func _show_codex() -> void:
 
 func _show_upgrade_reference() -> void:
 	AudioManager.play_sfx_by_key(&"upgrade_panel_open", -5.0)
-	_open_info_overlay("升级", "查看所有可获得升级，以及每级累计效果")
-	for upgrade in upgrade_catalog:
+	_open_info_overlay("升级", "%s可获得的升级与每级累计效果" % GameManager.selected_character.display_name)
+	for upgrade in GameManager.get_upgrade_catalog():
 		overlay_content.add_child(_create_upgrade_card(upgrade))
 
 func _show_settings() -> void:
@@ -540,6 +522,12 @@ func _get_upgrade_prerequisite_text(upgrade: Resource) -> String:
 
 func _get_upgrade_level_effect(upgrade: Resource, level: int) -> String:
 	match upgrade.stat_key:
+		&"ground_crack_level":
+			return "地裂伤害 %.1f，冷却 %.1fs" % [32.0 * pow(1.18, level), 6.5 - 0.3 * level]
+		&"eight_tornado_level":
+			return "每道龙卷伤害 %.1f，冷却 %.1fs" % [14.0 * pow(1.16, level), 9.5 - 0.5 * level]
+		&"quicksand_level":
+			return "每 0.3 秒造成 %.1f 伤害，冷却 %.1fs" % [7.0 * pow(1.18, level), 8.0 - 0.4 * level]
 		&"damage_multiplier":
 			return _format_multiplier_effect("伤害", upgrade.amount, level)
 		&"fire_rate_multiplier":
@@ -611,6 +599,8 @@ func _get_lightning_storm_level_effect(level: int) -> String:
 
 func _get_upgrade_type(upgrade: Resource) -> String:
 	match upgrade.upgrade_id:
+		&"sand_damage", &"sand_attack_speed", &"sand_range":
+			return "普攻"
 		&"lightning_storm":
 			return "技能"
 		&"flywheel", &"drone":
@@ -627,6 +617,8 @@ func _get_upgrade_type(upgrade: Resource) -> String:
 			return "技能"
 
 func _get_upgrade_icon(upgrade: Resource) -> Texture2D:
+	if upgrade.icon != null:
+		return upgrade.icon
 	match upgrade.upgrade_id:
 		&"damage":
 			return ICON_DAMAGE

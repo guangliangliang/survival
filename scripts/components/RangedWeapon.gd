@@ -37,6 +37,8 @@ var target_refresh_timer: float = 0.0
 var cached_target: Node2D
 var aim_direction := Vector2.RIGHT
 var aim_target_direction := Vector2.RIGHT
+var follow_facing_when_idle := false
+var fire_sfx: StringName = &"player_rifle"
 var body_direction_row: int = DIRECTION_DOWN
 var body_frame: int = 0
 var ammo_in_magazine: int = 0
@@ -67,6 +69,10 @@ func _ready() -> void:
 	_update_aim_visual()
 
 func _process(delta: float) -> void:
+	var attack_requested := firing_enabled and (
+		InputAdapter.consume_attack_requested() or InputAdapter.is_attack_held() or InputAdapter.is_auto_attack_enabled()
+	)
+	target_refresh_timer = maxf(0.0, target_refresh_timer - delta)
 	if muzzle_flash_timer > 0.0:
 		muzzle_flash_timer -= delta
 		_update_muzzle_flash()
@@ -84,15 +90,8 @@ func _process(delta: float) -> void:
 		cooldown -= delta
 	_update_aim()
 	_smooth_aim(delta)
-	if cooldown <= 0.0:
-		var should_fire := false
-		if firing_enabled and InputAdapter.is_auto_attack_enabled():
-			should_fire = true
-		if InputAdapter.is_attack_held():
-			should_fire = true
-		if should_fire:
-			fire()
-	target_refresh_timer = maxf(0.0, target_refresh_timer - delta)
+	if attack_requested:
+		fire()
 
 func _build_pool() -> void:
 	if bullet_scene == null:
@@ -109,6 +108,8 @@ func _build_pool() -> void:
 		bullet_pool.append(bullet)
 
 func fire() -> void:
+	if not firing_enabled or is_reloading or cooldown > 0.0:
+		return
 	if ammo_in_magazine <= 0:
 		_start_reload()
 		return
@@ -129,7 +130,7 @@ func fire() -> void:
 		var direction: Vector2 = base_direction.rotated(deg_to_rad(offset * runtime_data.spread_degrees))
 		bullet.call("activate", muzzle.global_position, direction, runtime_data.bullet_speed, runtime_data.damage, runtime_data.pierce)
 		ammo_in_magazine -= 1
-	AudioManager.play_sfx_by_key(&"player_rifle")
+	AudioManager.play_sfx_by_key(fire_sfx)
 	if not is_reloading:
 		muzzle_flash_timer = 0.06
 		muzzle_flash.visible = true
@@ -259,7 +260,10 @@ func _frame_point_to_local(point: Vector2) -> Vector2:
 	return (point - PLAYER_FRAME_ORIGIN) * VISUAL_SCALE
 
 func _update_aim_visual() -> void:
-	aim_pivot.rotation = aim_direction.angle()
-	arms_rifle_sprite.scale = Vector2(VISUAL_SCALE, -VISUAL_SCALE if aim_direction.x < 0.0 else VISUAL_SCALE)
+	var direction := aim_direction
+	if follow_facing_when_idle and not has_aim_target():
+		direction = Vector2.LEFT if body_direction_row == DIRECTION_LEFT else Vector2.RIGHT
+	aim_pivot.rotation = direction.angle()
+	arms_rifle_sprite.scale = Vector2(VISUAL_SCALE, -VISUAL_SCALE if direction.x < 0.0 else VISUAL_SCALE)
 	muzzle.position = MUZZLE_LOCAL
 	z_index = 3

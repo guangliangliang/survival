@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/UpgradeData.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/images/ui/icons/sand_attack_speed.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+upgrade_id = &"sand_attack_speed"
+title = "疾风连击"
+icon = ExtResource("2")
+description = "近战与远程普攻速度提高 12%。"
+stat_key = &"fire_rate_multiplier"
+amount = 0.12
+max_level = 5

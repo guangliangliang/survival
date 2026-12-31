@@ -1,6 +1,8 @@
 extends Node2D
 
 const IMPACT_TEXTURE := preload("res://assets/images/effects/fx_bullet_impact.png")
+const SAND_CRYSTAL_HIT_TEXTURE := preload("res://assets/images/effects/fx_sand_crystal_hit.png")
+const SAND_BLADE_HIT_TEXTURE := preload("res://assets/images/effects/fx_sand_blade_hit.png")
 const DEATH_TEXTURE := preload("res://assets/images/effects/fx_death_puff.png")
 const ARROW_IMPACT_TEXTURE := preload("res://assets/images/effects/fx_arrow_impact.png")
 const HEAL_GLOW_TEXTURE := preload("res://assets/images/effects/fx_heal_glow.png")
@@ -55,9 +57,10 @@ func _process(delta: float) -> void:
 			var current_y = lerp(start_y, target_y, ease_progress)
 			sprite.global_position.y = current_y
 		
-		var follow_target: Node2D = sprite.get_meta("follow_target", null)
-		if follow_target != null and is_instance_valid(follow_target):
-			sprite.global_position = follow_target.global_position
+		if sprite.has_meta("follow_target"):
+			var follow_target = sprite.get_meta("follow_target")
+			if is_instance_valid(follow_target):
+				sprite.global_position = follow_target.global_position
 		sprite.set_meta("remaining", remaining)
 		if remaining <= 0.0:
 			sprite.visible = false
@@ -67,6 +70,14 @@ func play_impact(world_position: Vector2) -> void:
 	if not _can_play_mobile_impact():
 		return
 	_play_strip(IMPACT_TEXTURE, world_position, 4, Vector2i(32, 32), 0.18)
+
+func play_sand_crystal_hit(world_position: Vector2, angle: float) -> void:
+	if not _can_play_mobile_impact():
+		return
+	_play_strip(SAND_CRYSTAL_HIT_TEXTURE, world_position, 4, Vector2i(64, 64), 0.2, 1.0, null, angle)
+
+func play_sand_blade_hit(world_position: Vector2, angle: float) -> void:
+	_play_strip(SAND_BLADE_HIT_TEXTURE, world_position, 4, Vector2i(96, 96), 0.24, 0.8, null, angle)
 
 func play_death_puff(world_position: Vector2) -> void:
 	_play_strip(DEATH_TEXTURE, world_position, 6, Vector2i(64, 64), 0.42)
@@ -105,6 +116,7 @@ func _play_strip_vertical_drop(texture: Texture2D, start_pos: Vector2, target_po
 		sprite.region_enabled = true
 		sprite.region_rect = Rect2(0, 0, frame_size.x, frame_size.y)
 		sprite.global_position = start_pos
+		sprite.rotation = 0.0
 		sprite.scale = Vector2(scale, scale)
 		sprite.modulate = Color.WHITE
 		sprite.set_meta("frames", frames)
@@ -127,7 +139,7 @@ func play_lightning_strike(world_position: Vector2, bolt_scale: float = 0.12, im
 	await get_tree().create_timer(0.12).timeout
 	play_lightning_impact(world_position, impact_scale)
 
-func _play_strip(texture: Texture2D, world_position: Vector2, frames: int, frame_size: Vector2i, duration: float, scale: float = 1.0, follow_target: Node2D = null) -> void:
+func _play_strip(texture: Texture2D, world_position: Vector2, frames: int, frame_size: Vector2i, duration: float, scale: float = 1.0, follow_target: Node2D = null, angle: float = 0.0) -> void:
 	for sprite in effects:
 		if sprite.visible:
 			continue
@@ -135,6 +147,7 @@ func _play_strip(texture: Texture2D, world_position: Vector2, frames: int, frame
 		sprite.region_enabled = true
 		sprite.region_rect = Rect2(0, 0, frame_size.x, frame_size.y)
 		sprite.global_position = world_position
+		sprite.rotation = angle
 		sprite.scale = Vector2(scale, scale)
 		sprite.modulate = Color.WHITE
 		sprite.set_meta("frames", frames)

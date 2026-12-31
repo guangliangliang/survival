@@ -15,6 +15,11 @@ signal died
 @onready var sword_rain = $WeaponsNode/SwordRainStorm
 @onready var lightning_storm = $WeaponsNode/LightningStorm
 @onready var heal = $WeaponsNode/HealSkill
+@onready var sand_weapon = $WeaponsNode/SandWeapon
+@onready var ground_crack = $WeaponsNode/GroundCrack
+@onready var eight_direction_tornado = $WeaponsNode/EightDirectionTornado
+@onready var quicksand_trap = $WeaponsNode/QuicksandTrap
+@onready var melee_weapon = $WeaponsNode/MeleeWeapon
 
 const FRAME_SIZE := Vector2i(128, 128)
 const ANIM_FRAME_COUNT := 4
@@ -37,6 +42,7 @@ const DASH_COLLISION_SEARCH_STEPS := 8
 const DASH_COLLISION_PADDING := 3.0
 
 var is_alive: bool = true
+var is_sand_person: bool = false
 var world_bounds := Rect2(-1760.0, -1060.0, 3520.0, 2120.0)
 var flash_time: float = 0.0
 var original_modulate := Color.WHITE
@@ -68,6 +74,13 @@ func _apply_selected_character() -> void:
 	var character_data: Resource = GameManager.selected_character
 	if character_data == null:
 		return
+	is_sand_person = character_data.character_id == &"sand_person"
+	for weapon in [orbit_flywheel, drone_weapon, blossom_scatter, sword_rain, lightning_storm, heal]:
+		weapon.process_mode = Node.PROCESS_MODE_DISABLED if is_sand_person else Node.PROCESS_MODE_INHERIT
+	for weapon in [sand_weapon, ground_crack, eight_direction_tornado, quicksand_trap, melee_weapon]:
+		weapon.process_mode = Node.PROCESS_MODE_INHERIT if is_sand_person else Node.PROCESS_MODE_DISABLED
+	if not is_sand_person:
+		InputAdapter.attack_mode = 0
 	if character_data.body_texture != null:
 		body_sprite.texture = character_data.body_texture
 	if character_data.rifle_texture != null:
@@ -111,13 +124,10 @@ func apply_upgrade(upgrade: Resource) -> void:
 		&"max_health":
 			health_component.increase_max_health(upgrade.amount, upgrade.amount)
 		_:
-			ranged_weapon.apply_upgrade(upgrade.stat_key, upgrade.amount)
-			orbit_flywheel.apply_upgrade(upgrade.stat_key, upgrade.amount)
-			drone_weapon.apply_upgrade(upgrade.stat_key, upgrade.amount)
-			blossom_scatter.apply_upgrade(upgrade.stat_key, upgrade.amount)
-			sword_rain.apply_upgrade(upgrade.stat_key, upgrade.amount)
-			lightning_storm.apply_upgrade(upgrade.stat_key, upgrade.amount)
-			heal.apply_upgrade(upgrade.stat_key, upgrade.amount)
+			# 选卡时场景树已暂停，只排除当前角色未装备的组件。
+			for weapon in $WeaponsNode.get_children():
+				if weapon.process_mode != Node.PROCESS_MODE_DISABLED and weapon.has_method("apply_upgrade"):
+					weapon.apply_upgrade(upgrade.stat_key, upgrade.amount)
 
 func get_health_component() -> Node:
 	return health_component
@@ -197,7 +207,8 @@ func _draw() -> void:
 	draw_rect(background_rect, Color(0.14, 0.04, 0.035, 0.88))
 	draw_rect(fill_rect, Color(0.86, 0.08, 0.06, 0.96))
 	draw_rect(background_rect, Color(0.02, 0.015, 0.01, 0.95), false, 1.0)
-	_draw_ammo()
+	if not is_sand_person or InputAdapter.attack_mode == 0:
+		_draw_ammo()
 
 func _draw_ammo() -> void:
 	var info: Dictionary = ranged_weapon.get_ammo_info()
@@ -279,7 +290,9 @@ func _update_walk_animation(delta: float) -> void:
 	var move_vector := InputAdapter.get_move_vector()
 	ranged_weapon.refresh_aim_direction()
 	var facing_vector := move_vector
-	if absf(move_vector.x) <= 0.05 and ranged_weapon.has_aim_target():
+	if is_sand_person and melee_weapon.swing_phase == 1:
+		facing_vector = Vector2.from_angle(melee_weapon.rotation)
+	elif (is_sand_person or absf(move_vector.x) <= 0.05) and ranged_weapon.has_aim_target():
 		facing_vector = ranged_weapon.get_aim_direction()
 	var frame := 0
 	if move_vector.length_squared() <= 0.01:

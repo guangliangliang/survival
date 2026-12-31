@@ -41,6 +41,8 @@ var attack_visual_time: float = 0.0
 var boss_skill_walk_visual_time: float = 0.0
 var attack_count: int = 0
 var knockback_velocity := Vector2.ZERO
+var quicksand_slow: float = 1.0
+var slow_sources: Dictionary = {}
 var animation_time: float = 0.0
 var attack_animation_time: float = 0.0
 var in_attack_range: bool = false
@@ -77,6 +79,24 @@ var _visual_effects: Node = null
 var _game_controller: Node = null
 
 const DESPAWN_CHECK_INTERVAL := 0.25
+
+
+func add_slow(source_id: int, factor: float) -> void:
+	slow_sources[source_id] = factor
+	_recompute_slow()
+
+func remove_slow(source_id: int) -> void:
+	if slow_sources.has(source_id):
+		slow_sources.erase(source_id)
+		_recompute_slow()
+
+func _recompute_slow() -> void:
+	var combined := 1.0
+	for f in slow_sources.values():
+		var value := float(f)
+		if value < combined:
+			combined = value
+	quicksand_slow = combined
 
 func _get_projectile_pool() -> Node:
 	if not is_instance_valid(_projectile_pool):
@@ -156,7 +176,7 @@ func _physics_process(delta: float) -> void:
 			return
 		if far_lod:
 			_update_facing(direction)
-			velocity = direction * enemy_data.move_speed
+			velocity = direction * enemy_data.move_speed * quicksand_slow
 			if knockback_velocity.length_squared() > 1.0:
 				velocity += knockback_velocity
 				knockback_velocity = knockback_velocity.move_toward(Vector2.ZERO, 700.0 * delta)
@@ -173,13 +193,13 @@ func _physics_process(delta: float) -> void:
 			move_direction = cached_separation_direction
 		_update_facing(move_direction)
 		if knockback_velocity.length_squared() > 1.0:
-			velocity = move_direction * enemy_data.move_speed + knockback_velocity
+			velocity = move_direction * enemy_data.move_speed * quicksand_slow + knockback_velocity
 			knockback_velocity = knockback_velocity.move_toward(Vector2.ZERO, 700.0 * delta)
 			move_and_slide()
 			_update_visual_animation(delta)
 			return
 		if not in_attack_range:
-			velocity = move_direction * enemy_data.move_speed
+			velocity = move_direction * enemy_data.move_speed * quicksand_slow
 			move_and_slide()
 		else:
 			velocity = Vector2.ZERO
@@ -504,6 +524,8 @@ func _release_to_pool() -> void:
 	if not visible and not is_alive:
 		return
 	is_alive = false
+	slow_sources.clear()
+	quicksand_slow = 1.0
 	visible = false
 	velocity = Vector2.ZERO
 	collision_layer = 0

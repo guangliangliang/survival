@@ -125,23 +125,7 @@ var revive_notice_time: float = 0.0
 var revive_button: Button
 var revive_prompt_active: bool = false
 
-var upgrade_catalog: Array[Resource] = [
-	preload("res://resources/upgrades/damage.tres"),
-	preload("res://resources/upgrades/fire_rate.tres"),
-	preload("res://resources/upgrades/pierce.tres"),
-	preload("res://resources/upgrades/projectiles.tres"),
-	preload("res://resources/upgrades/magazine_size.tres"),
-	preload("res://resources/upgrades/reload_speed.tres"),
-	preload("res://resources/upgrades/scatter_blossom.tres"),
-	preload("res://resources/upgrades/flywheel.tres"),
-	preload("res://resources/upgrades/drone.tres"),
-	preload("res://resources/upgrades/range.tres"),
-	preload("res://resources/upgrades/move_speed.tres"),
-	preload("res://resources/upgrades/max_health.tres"),
-	preload("res://resources/upgrades/sword_rain.tres"),
-	preload("res://resources/upgrades/lightning_storm.tres"),
-	preload("res://resources/upgrades/heal.tres")
-]
+@onready var upgrade_catalog: Array[Resource] = GameManager.get_upgrade_catalog()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -280,6 +264,9 @@ func _start_game() -> void:
 	InputAdapter.reset_sword_rain_cooldown()
 	InputAdapter.reset_lightning_storm_cooldown()
 	InputAdapter.reset_heal_cooldown()
+	InputAdapter.reset_ground_crack_cooldown()
+	InputAdapter.reset_eight_tornado_cooldown()
+	InputAdapter.reset_quicksand_cooldown()
 	GameManager.start_run(level_data)
 	player = preload("res://scenes/game/Player.tscn").instantiate()
 	player.global_position = Vector2.ZERO
@@ -490,6 +477,8 @@ func _apply_upgrade_button_palette(button: Button, palette: Dictionary) -> void:
 
 func _get_upgrade_type(upgrade: Resource) -> String:
 	match upgrade.upgrade_id:
+		&"sand_damage", &"sand_attack_speed", &"sand_range":
+			return "普攻"
 		&"lightning_storm":
 			return "技能"
 		&"flywheel", &"drone":
@@ -1141,6 +1130,8 @@ func _upgrade_icon_frame_box(fill: Color, border: Color) -> StyleBoxFlat:
 	return box
 
 func _get_upgrade_icon(upgrade: Resource) -> Texture2D:
+	if upgrade.icon != null:
+		return upgrade.icon
 	match upgrade.upgrade_id:
 		&"damage":
 			return ICON_DAMAGE

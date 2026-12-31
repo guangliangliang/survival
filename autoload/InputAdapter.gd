@@ -1,5 +1,7 @@
 extends Node
 
+signal virtual_inputs_cleared
+
 var virtual_move: Vector2 = Vector2.ZERO
 var virtual_attack_requested: bool = false
 var virtual_dash_requested: bool = false
@@ -13,8 +15,19 @@ var virtual_lightning_storm_aiming: bool = false
 var virtual_lightning_storm_aim_offset: Vector2 = Vector2.ZERO
 var virtual_lightning_storm_cast_requested: bool = false
 var virtual_heal_requested: bool = false
+var virtual_toggle_attack_mode_requested: bool = false
+var virtual_ground_crack_requested: bool = false
+var virtual_ground_crack_aiming: bool = false
+var virtual_ground_crack_aim_offset: Vector2 = Vector2.ZERO
+var virtual_ground_crack_cast_requested: bool = false
+var virtual_eight_tornado_requested: bool = false
+var virtual_quicksand_requested: bool = false
+var virtual_quicksand_aiming: bool = false
+var virtual_quicksand_aim_offset: Vector2 = Vector2.ZERO
+var virtual_quicksand_cast_requested: bool = false
 var attack_held: bool = false
 var auto_attack_enabled: bool = true
+var attack_mode: int = 0
 var dash_cooldown_remaining: float = 0.0
 var dash_cooldown_duration: float = 10.0
 var scatter_cooldown_remaining: float = 0.0
@@ -25,6 +38,12 @@ var lightning_storm_cooldown_remaining: float = 0.0
 var lightning_storm_cooldown_duration: float = 11.0
 var heal_cooldown_remaining: float = 0.0
 var heal_cooldown_duration: float = 15.0
+var ground_crack_cooldown_remaining: float = 0.0
+var ground_crack_cooldown_duration: float = 6.5
+var eight_tornado_cooldown_remaining: float = 0.0
+var eight_tornado_cooldown_duration: float = 9.5
+var quicksand_cooldown_remaining: float = 0.0
+var quicksand_cooldown_duration: float = 8.0
 
 func get_move_vector() -> Vector2:
 	var keyboard := Input.get_vector("move_left", "move_right", "move_up", "move_down")
@@ -55,6 +74,26 @@ func consume_sword_rain_requested() -> bool:
 func consume_lightning_storm_requested() -> bool:
 	var requested := virtual_lightning_storm_requested
 	virtual_lightning_storm_requested = false
+	return requested
+
+func consume_toggle_attack_mode_requested() -> bool:
+	var requested := virtual_toggle_attack_mode_requested
+	virtual_toggle_attack_mode_requested = false
+	return requested
+
+func consume_ground_crack_requested() -> bool:
+	var requested := virtual_ground_crack_requested
+	virtual_ground_crack_requested = false
+	return requested
+
+func consume_eight_tornado_requested() -> bool:
+	var requested := virtual_eight_tornado_requested
+	virtual_eight_tornado_requested = false
+	return requested
+
+func consume_quicksand_requested() -> bool:
+	var requested := virtual_quicksand_requested
+	virtual_quicksand_requested = false
 	return requested
 
 func consume_heal_requested() -> bool:
@@ -95,6 +134,99 @@ func request_virtual_sword_rain() -> void:
 func request_virtual_lightning_storm() -> void:
 	if lightning_storm_cooldown_remaining <= 0.0:
 		virtual_lightning_storm_requested = true
+
+func request_virtual_toggle_attack_mode() -> void:
+	virtual_toggle_attack_mode_requested = true
+
+func clear_virtual_toggle_attack_mode() -> void:
+	virtual_toggle_attack_mode_requested = false
+
+func request_virtual_ground_crack() -> void:
+	if is_ground_crack_ready():
+		virtual_ground_crack_requested = true
+
+func clear_virtual_ground_crack() -> void:
+	virtual_ground_crack_requested = false
+	virtual_ground_crack_aiming = false
+	virtual_ground_crack_aim_offset = Vector2.ZERO
+	virtual_ground_crack_cast_requested = false
+
+func begin_virtual_ground_crack_aim() -> void:
+	if is_ground_crack_ready() and not virtual_ground_crack_cast_requested:
+		virtual_ground_crack_aiming = true
+		virtual_ground_crack_aim_offset = Vector2.ZERO
+
+func set_virtual_ground_crack_aim_offset(offset: Vector2) -> void:
+	if virtual_ground_crack_aiming:
+		virtual_ground_crack_aim_offset = offset
+
+func confirm_virtual_ground_crack_aim() -> void:
+	if virtual_ground_crack_aiming:
+		virtual_ground_crack_aiming = false
+		virtual_ground_crack_cast_requested = true
+
+func cancel_virtual_ground_crack_aim() -> void:
+	virtual_ground_crack_aiming = false
+	virtual_ground_crack_aim_offset = Vector2.ZERO
+	virtual_ground_crack_cast_requested = false
+
+func is_virtual_ground_crack_aiming() -> bool:
+	return virtual_ground_crack_aiming
+
+func get_virtual_ground_crack_aim_offset() -> Vector2:
+	return virtual_ground_crack_aim_offset
+
+func consume_virtual_ground_crack_cast() -> bool:
+	var requested := virtual_ground_crack_cast_requested
+	virtual_ground_crack_cast_requested = false
+	return requested
+
+func request_virtual_eight_tornado() -> void:
+	if is_eight_tornado_ready():
+		virtual_eight_tornado_requested = true
+
+func clear_virtual_eight_tornado() -> void:
+	virtual_eight_tornado_requested = false
+
+func request_virtual_quicksand() -> void:
+	if is_quicksand_ready():
+		virtual_quicksand_requested = true
+
+func clear_virtual_quicksand() -> void:
+	virtual_quicksand_requested = false
+	virtual_quicksand_aiming = false
+	virtual_quicksand_aim_offset = Vector2.ZERO
+	virtual_quicksand_cast_requested = false
+
+func begin_virtual_quicksand_aim() -> void:
+	if is_quicksand_ready() and not virtual_quicksand_cast_requested:
+		virtual_quicksand_aiming = true
+		virtual_quicksand_aim_offset = Vector2.ZERO
+
+func set_virtual_quicksand_aim_offset(offset: Vector2) -> void:
+	if virtual_quicksand_aiming:
+		virtual_quicksand_aim_offset = offset
+
+func confirm_virtual_quicksand_aim() -> void:
+	if virtual_quicksand_aiming:
+		virtual_quicksand_aiming = false
+		virtual_quicksand_cast_requested = true
+
+func cancel_virtual_quicksand_aim() -> void:
+	virtual_quicksand_aiming = false
+	virtual_quicksand_aim_offset = Vector2.ZERO
+	virtual_quicksand_cast_requested = false
+
+func is_virtual_quicksand_aiming() -> bool:
+	return virtual_quicksand_aiming
+
+func get_virtual_quicksand_aim_offset() -> Vector2:
+	return virtual_quicksand_aim_offset
+
+func consume_virtual_quicksand_cast() -> bool:
+	var requested := virtual_quicksand_cast_requested
+	virtual_quicksand_cast_requested = false
+	return requested
 
 func clear_virtual_sword_rain() -> void:
 	virtual_sword_rain_requested = false
@@ -258,6 +390,66 @@ func reset_lightning_storm_cooldown() -> void:
 	lightning_storm_cooldown_remaining = 0.0
 	clear_virtual_lightning_storm()
 
+func set_ground_crack_cooldown(remaining: float, duration: float) -> void:
+	ground_crack_cooldown_remaining = maxf(0.0, remaining)
+	ground_crack_cooldown_duration = maxf(0.01, duration)
+
+func get_ground_crack_cooldown_remaining() -> float:
+	return ground_crack_cooldown_remaining
+
+func get_ground_crack_cooldown_duration() -> float:
+	return ground_crack_cooldown_duration
+
+func get_ground_crack_cooldown_ratio() -> float:
+	return clampf(ground_crack_cooldown_remaining / ground_crack_cooldown_duration, 0.0, 1.0)
+
+func is_ground_crack_ready() -> bool:
+	return ground_crack_cooldown_remaining <= 0.0
+
+func reset_ground_crack_cooldown() -> void:
+	ground_crack_cooldown_remaining = 0.0
+	clear_virtual_ground_crack()
+
+func set_eight_tornado_cooldown(remaining: float, duration: float) -> void:
+	eight_tornado_cooldown_remaining = maxf(0.0, remaining)
+	eight_tornado_cooldown_duration = maxf(0.01, duration)
+
+func get_eight_tornado_cooldown_remaining() -> float:
+	return eight_tornado_cooldown_remaining
+
+func get_eight_tornado_cooldown_duration() -> float:
+	return eight_tornado_cooldown_duration
+
+func get_eight_tornado_cooldown_ratio() -> float:
+	return clampf(eight_tornado_cooldown_remaining / eight_tornado_cooldown_duration, 0.0, 1.0)
+
+func is_eight_tornado_ready() -> bool:
+	return eight_tornado_cooldown_remaining <= 0.0
+
+func reset_eight_tornado_cooldown() -> void:
+	eight_tornado_cooldown_remaining = 0.0
+	clear_virtual_eight_tornado()
+
+func set_quicksand_cooldown(remaining: float, duration: float) -> void:
+	quicksand_cooldown_remaining = maxf(0.0, remaining)
+	quicksand_cooldown_duration = maxf(0.01, duration)
+
+func get_quicksand_cooldown_remaining() -> float:
+	return quicksand_cooldown_remaining
+
+func get_quicksand_cooldown_duration() -> float:
+	return quicksand_cooldown_duration
+
+func get_quicksand_cooldown_ratio() -> float:
+	return clampf(quicksand_cooldown_remaining / quicksand_cooldown_duration, 0.0, 1.0)
+
+func is_quicksand_ready() -> bool:
+	return quicksand_cooldown_remaining <= 0.0
+
+func reset_quicksand_cooldown() -> void:
+	quicksand_cooldown_remaining = 0.0
+	clear_virtual_quicksand()
+
 func set_heal_cooldown(remaining: float, duration: float) -> void:
 	heal_cooldown_remaining = maxf(0.0, remaining)
 	heal_cooldown_duration = maxf(0.01, duration)
@@ -296,9 +488,14 @@ func is_auto_attack_enabled() -> bool:
 func clear_virtual_inputs() -> void:
 	clear_virtual_move()
 	clear_virtual_attack()
+	clear_virtual_toggle_attack_mode()
 	clear_virtual_dash()
 	clear_virtual_scatter()
+	clear_virtual_ground_crack()
+	clear_virtual_eight_tornado()
+	clear_virtual_quicksand()
 	clear_virtual_sword_rain()
 	clear_virtual_lightning_storm()
 	clear_virtual_heal()
 	attack_held = false
+	virtual_inputs_cleared.emit()

@@ -10,6 +10,15 @@ const SFX := {
 	&"player_rifle": [
 		"res://assets/audio/sfx/sfx_player_rifle.wav",
 	],
+	&"sand_cannon": ["res://assets/audio/sfx/sfx_sand_cannon.wav"],
+	&"sand_blade": ["res://assets/audio/sfx/sfx_sand_blade.wav"],
+	&"sand_crystal_hit": ["res://assets/audio/sfx/sfx_sand_crystal_hit.wav"],
+	&"sand_blade_hit": ["res://assets/audio/sfx/sfx_sand_blade_hit.wav"],
+	&"sand_switch_melee": ["res://assets/audio/sfx/sfx_sand_switch_melee.wav"],
+	&"sand_switch_ranged": ["res://assets/audio/sfx/sfx_sand_switch_ranged.wav"],
+	&"sand_ground_crack": ["res://assets/audio/sfx/sfx_sand_ground_crack.wav"],
+	&"sand_tornado": ["res://assets/audio/sfx/sfx_sand_tornado.wav"],
+	&"sand_quicksand": ["res://assets/audio/sfx/sfx_sand_quicksand.wav"],
 	&"bullet_hit": [
 		"res://assets/audio/sfx/sfx_bullet_hit.wav",
 	],
@@ -82,6 +91,7 @@ const SFX_POOL_SIZE := 18
 const UI_POOL_SIZE := 6
 const MOBILE_SFX_THROTTLE := {
 	&"bullet_hit": 0.05,
+	&"sand_crystal_hit": 0.05,
 	&"enemy_death": 0.08,
 	&"enemy_melee_swing": 0.12,
 	&"enemy_rifle": 0.1,

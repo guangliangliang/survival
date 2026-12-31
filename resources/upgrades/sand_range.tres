@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/UpgradeData.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/images/ui/icons/sand_range.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+upgrade_id = &"sand_range"
+title = "风沙延伸"
+icon = ExtResource("2")
+description = "近战范围与远程射程提高 10%。"
+stat_key = &"range_multiplier"
+amount = 0.10
+max_level = 5

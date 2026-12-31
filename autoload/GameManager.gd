@@ -12,6 +12,24 @@ const PERFORMANCE_TEST_CLIENT_COUNTS: Array[int] = [200, 400, 600, 800]
 const PERFORMANCE_TEST_MOBILE_COUNTS: Array[int] = [40, 70, 100, 120]
 const FREE_REVIVES_PER_RUN := 1
 
+const DEFAULT_UPGRADES: Array[Resource] = [
+	preload("res://resources/upgrades/damage.tres"),
+	preload("res://resources/upgrades/fire_rate.tres"),
+	preload("res://resources/upgrades/pierce.tres"),
+	preload("res://resources/upgrades/projectiles.tres"),
+	preload("res://resources/upgrades/magazine_size.tres"),
+	preload("res://resources/upgrades/reload_speed.tres"),
+	preload("res://resources/upgrades/scatter_blossom.tres"),
+	preload("res://resources/upgrades/flywheel.tres"),
+	preload("res://resources/upgrades/drone.tres"),
+	preload("res://resources/upgrades/range.tres"),
+	preload("res://resources/upgrades/move_speed.tres"),
+	preload("res://resources/upgrades/max_health.tres"),
+	preload("res://resources/upgrades/sword_rain.tres"),
+	preload("res://resources/upgrades/lightning_storm.tres"),
+	preload("res://resources/upgrades/heal.tres")
+]
+
 var player = null
 var current_level: int = 1
 var current_exp: int = 0
@@ -38,7 +56,8 @@ var level_catalog: Array[Resource] = [
 
 var character_catalog: Array[Resource] = [
 	preload("res://resources/characters/sentinel.tres"),
-	preload("res://resources/characters/vanguard.tres")
+	preload("res://resources/characters/vanguard.tres"),
+	preload("res://resources/characters/sand_person.tres")
 ]
 
 func is_mobile_performance_profile() -> bool:
@@ -101,6 +120,11 @@ func select_level(level_data: Resource, clear_test_state: bool = true) -> void:
 func select_character(character_data: Resource) -> void:
 	if character_data != null:
 		selected_character = character_data
+
+func get_upgrade_catalog() -> Array[Resource]:
+	if not selected_character.upgrade_catalog.is_empty():
+		return selected_character.upgrade_catalog
+	return DEFAULT_UPGRADES
 
 func start_performance_test(level_data: Resource, target_count: int) -> void:
 	if level_data == null and not level_catalog.is_empty():

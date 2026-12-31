@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/CharacterData.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/images/characters/player_sand_body_2dir.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/images/weapons/weapon_sand_cannon_right.png" id="3"]
+[ext_resource type="Resource" path="res://resources/upgrades/ground_crack.tres" id="4"]
+[ext_resource type="Resource" path="res://resources/upgrades/eight_tornado.tres" id="5"]
+[ext_resource type="Resource" path="res://resources/upgrades/quicksand.tres" id="6"]
+[ext_resource type="Resource" path="res://resources/upgrades/sand_damage.tres" id="7"]
+[ext_resource type="Resource" path="res://resources/upgrades/sand_attack_speed.tres" id="8"]
+[ext_resource type="Resource" path="res://resources/upgrades/sand_range.tres" id="9"]
+[ext_resource type="Resource" path="res://resources/upgrades/move_speed.tres" id="10"]
+[ext_resource type="Resource" path="res://resources/upgrades/max_health.tres" id="11"]
+
+[resource]
+script = ExtResource("1")
+character_id = &"sand_person"
+display_name = "沙人"
+description = "切换远近攻击，用地裂、龙卷风和流沙控制战场。"
+body_texture = ExtResource("2")
+rifle_texture = ExtResource("3")
+upgrade_catalog = Array[Resource]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11")])

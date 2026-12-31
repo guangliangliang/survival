@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="wind" x1="0" y1="0" x2="0.7" y2="1">
+      <stop stop-color="#fff6c7"/>
+      <stop offset="0.55" stop-color="#ffca56"/>
+      <stop offset="1" stop-color="#da6620"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#281c20" stroke-linejoin="round">
+    <path d="M32 2 38 10 26 10Z M62 32 54 38 54 26Z M32 62 26 54 38 54Z M2 32 10 26 10 38Z" stroke-width="2.5" fill="#ffce62"/>
+    <path d="M7 7 18 10 10 18Z M57 7 54 18 46 10Z M57 57 46 54 54 46Z M7 57 10 46 18 54Z" stroke-width="2.5" fill="#5fe5cc"/>
+    <g stroke-width="3" fill="url(#wind)">
+      <path d="M23 38C34 39 40 35 43 33 43 45 28 43 24 52 25 46 30 44 31 42 26 43 24 41 23 38Z"/>
+      <path d="M15 26C26 31 43 26 49 21 53 34 34 40 21 36 18 35 16 32 15 26Z"/>
+      <path d="M11 21C11 10 53 9 53 19 53 28 24 33 14 26 12 25 11 23 11 21Z"/>
+    </g>
+  </g>
+  <path d="M17 21C23 14 43 14 48 19 42 22 25 25 17 21Z" fill="#432726"/>
+  <path d="M25 21Q32 16 40 20 32 23 25 21Z" fill="#63f3d5"/>
+  <path d="M14 22C23 27 42 24 50 20 44 27 20 31 14 22Z M19 30Q32 34 46 27 33 38 19 33Z M27 39Q34 40 40 37 35 42 27 39Z" fill="#fff8d8"/>
+</svg>

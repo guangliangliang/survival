@@ -4,6 +4,15 @@ const SFX_DIR := "res://assets/audio/sfx"
 const SKIP_EXTENSIONS := [".import"]
 const DISPLAY_NAMES := {
 	"sfx_player_rifle.wav": "玩家步枪开火",
+	"sfx_sand_cannon.wav": "沙人 · 沙晶炮",
+	"sfx_sand_blade.wav": "沙人 · 弯刃挥砍",
+	"sfx_sand_crystal_hit.wav": "沙人 · 沙晶碎裂",
+	"sfx_sand_blade_hit.wav": "沙人 · 风沙斩击",
+	"sfx_sand_switch_melee.wav": "沙人 · 切换近战",
+	"sfx_sand_switch_ranged.wav": "沙人 · 切换远程",
+	"sfx_sand_ground_crack.wav": "沙人 · 地裂",
+	"sfx_sand_tornado.wav": "沙人 · 八向龙卷风",
+	"sfx_sand_quicksand.wav": "沙人 · 流沙",
 	"sfx_bullet_hit.wav": "子弹命中敌人",
 	"sfx_enemy_death.wav": "敌人死亡",
 	"sfx_player_hurt.wav": "玩家受伤",

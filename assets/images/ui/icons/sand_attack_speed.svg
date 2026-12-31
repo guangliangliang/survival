@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="crystal" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#fff8d8"/>
+      <stop offset="0.42" stop-color="#ffd461"/>
+      <stop offset="1" stop-color="#cf5820"/>
+    </linearGradient>
+  </defs>
+  <g transform="rotate(-19 32 32)" stroke="#281c20" stroke-width="3" stroke-linejoin="round">
+    <path d="M14 15 30 12 35 8 54 15 35 22 30 18Z M8 49 24 46 29 42 48 49 29 56 24 52Z" fill="url(#crystal)"/>
+    <path d="M1 32 29 28 38 22 63 32 38 42 29 36Z" fill="url(#crystal)"/>
+    <path d="M31 32 39 25 54 32 39 39Z" fill="#4de2c2"/>
+    <path d="M35 15 36 11 48 15Z M29 49 30 45 41 49Z M35 32 39 27 47 31Z" fill="#fff8d8" stroke="none"/>
+    <path d="M9 23H21 M5 41H15" stroke-width="5" stroke-linecap="round"/>
+    <path d="M9 23H21 M5 41H15" stroke="#ffe39b" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+</svg>
